@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Madarat Marchés Publics — Loi 23-12</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #0c1220; color: #f1f5f9; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 32px 18px; }
+    h1 { margin: 0 0 8px; font-size: 1.9rem; }
+    .sub { color: #94a3b8; margin: 0 0 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .card { background: #151f35; border: 1px solid #263554; border-radius: 14px; padding: 18px; }
+    .card h2 { margin: 0 0 8px; font-size: 1.1rem; color: #38bdf8; }
+    .card p { margin: 0 0 10px; color: #cbd5e1; font-size: 0.95rem; line-height: 1.45; }
+    .src { font-size: 0.8rem; color: #94a3b8; }
+    .note { margin-top: 24px; padding: 14px; border-radius: 12px; background: #1e293b; color: #e2e8f0; font-size: 0.9rem; }
+    input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; margin-bottom: 18px; box-sizing: border-box; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Que voulez-vous faire aujourd'hui ?</h1>
+    <p class="sub">Espace d'orientation — Marchés publics en Algérie (Loi n° 23-12)</p>
+    <input id="q" type="search" placeholder="Rechercher un thème (ex. seuils, recours, commission)..." />
+    <div id="grid" class="grid"></div>
+    <div class="note">
+      <strong>Avertissement :</strong> Outil d'aide à la compréhension, pas une source juridique officielle. Vérifiez toujours le Journal Officiel.
+    </div>
+  </div>
+  <script>
+    const FALLBACK = [
+      { titre: "Texte de référence", resume: "Consulter la structure générale de la Loi n° 23-12.", source: "JO n° 51 (2023)" },
+      { titre: "Procédures & seuils", resume: "Identifier le cadre applicable selon la nature de la prestation.", source: "À vérifier avec textes d'application" },
+      { titre: "Recours & contrôle", resume: "Repérer les étapes clés avant attribution ou contestation.", source: "Dispositions de contrôle" },
+      { titre: "Révisions & quiz", resume: "S'entraîner sur les notions essentielles des commissions.", source: "Module pédagogique" }
+    ];
+
+    async function charger() {
+      let items = FALLBACK;
+      try {
+        const r = await fetch("./data.json", { cache: "no-store" });
+        if (r.ok) {
+          const j = await r.json();
+          if (Array.isArray(j.articles) && j.articles.length) items = j.articles;
+        }
+      } catch (_) {}
+
+      const grid = document.getElementById("grid");
+      const q = document.getElementById("q");
+      const draw = () => {
+        const term = q.value.trim().toLowerCase();
+        const filtered = items.filter(x => (x.titre + " " + x.resume).toLowerCase().includes(term));
+        grid.innerHTML = filtered.map(x => `
+          <article class="card">
+            <h2>${x.titre}</h2>
+            <p>${x.resume}</p>
+            <div class="src">Source : ${x.source || "Loi 23-12"}</div>
+          </article>
+        `).join("") || "<p>Aucun résultat.</p>";
+      };
+      q.addEventListener("input", draw);
+      draw();
+    }
+    charger();
+  </script>
+</body>
+</html>
